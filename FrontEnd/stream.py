@@ -1,8 +1,9 @@
 import streamlit as st
 import requests
-
+import os
 # FastAPI endpoint
-API_URL = "http://127.0.0.1:8000/predict"
+
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/predict")
 
 st.set_page_config(
     page_title="Health Prediction",
@@ -218,13 +219,16 @@ if st.button("Predict Health Status", type="primary", use_container_width=True):
         "Green_Vegetables_Consumption": vegetables,
         "FriedPotato_Consumption": fried_potato
     }
+    if None in user_data.values():
+      st.error("Please fill in all fields before predicting.")
+      st.stop()
 
     try:
         with st.spinner("Predicting health status..."):
             response = requests.post(
                 API_URL,
                 json=user_data,
-                timeout=30
+                timeout=90
             )
 
         if response.status_code == 200:
